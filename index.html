@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Webby — Live Business Booking Demo (Switchable Niche Preview)</title>
+  <style>
+    :root {
+      --bg: #070912;
+      --card: #101426;
+      --card-2: #161c34;
+      --line: rgba(255,255,255,0.10);
+      --text: #f3f6ff;
+      --muted: #9aa4c2;
+      --accent: #22d3ee;
+      --accent-2: #a855f7;
+      --cta-text: #04121a;
+      --ok: #34d399;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: radial-gradient(circle at 15% 10%, rgba(34,211,238,0.14), transparent 40%),
+                  radial-gradient(circle at 85% 85%, rgba(168,85,247,0.14), transparent 45%), var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(7,9,18,0.92); backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--line); padding: 12px 16px;
+    }
+    .topbar-inner {
+      max-width: 1120px; margin: 0 auto; display: flex; flex-wrap: wrap;
+      align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-weight: 700; font-size: 15px; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+    .badge { font-size: 11px; color: var(--accent); border: 1px solid rgba(34,211,238,0.35); padding: 2px 8px; border-radius: 999px; }
+    .switcher { display: flex; flex-wrap: wrap; gap: 6px; }
+    .niche-btn {
+      background: transparent; color: var(--muted); border: 1px solid var(--line);
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 600; cursor: pointer; transition: .18s;
+    }
+    .niche-btn:hover { color: var(--text); border-color: var(--accent); }
+    .niche-btn.active { background: var(--accent); color: var(--cta-text); border-color: var(--accent); }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 28px 16px 64px; }
+    .hero {
+      display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 24px; align-items: center; margin-bottom: 36px;
+    }
+    @media (max-width: 820px) { .hero { grid-template-columns: 1fr; } }
+    .eyebrow { color: var(--accent); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 10px; }
+    h1 { font-size: clamp(28px, 4.5vw, 48px); line-height: 1.08; margin-bottom: 14px; }
+    .hero p { color: var(--muted); font-size: 16px; max-width: 560px; margin-bottom: 20px; }
+    .hero-stats { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 18px; }
+    .stat { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 16px; min-width: 120px; }
+    .stat strong { display: block; font-size: 20px; color: var(--accent); }
+    .stat span { font-size: 12px; color: var(--muted); }
+    .panel {
+      background: var(--card); border: 1px solid var(--line); border-radius: 20px; padding: 22px;
+      box-shadow: 0 24px 60px rgba(0,0,0,0.45);
+    }
+    .panel h2 { font-size: 19px; margin-bottom: 6px; }
+    .panel .sub { color: var(--muted); font-size: 13px; margin-bottom: 16px; }
+    .services { display: grid; gap: 10px; margin-bottom: 18px; }
+    .svc {
+      display: flex; justify-content: space-between; align-items: center; gap: 12px;
+      background: var(--card-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px;
+      cursor: pointer; transition: .18s;
+    }
+    .svc:hover { border-color: var(--accent); }
+    .svc.selected { border-color: var(--accent); background: rgba(34,211,238,0.10); }
+    .svc-title { font-weight: 600; font-size: 14px; }
+    .svc-meta { font-size: 12px; color: var(--muted); }
+    .svc-price { font-weight: 700; color: var(--accent); white-space: nowrap; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    input, select {
+      width: 100%; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+      border-radius: 10px; padding: 10px 12px; font-size: 14px; outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    .slots { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .slot {
+      background: var(--bg); border: 1px solid var(--line); color: var(--muted);
+      padding: 7px 12px; border-radius: 10px; font-size: 12px; cursor: pointer;
+    }
+    .slot.selected { background: var(--accent); color: var(--cta-text); border-color: var(--accent); font-weight: 700; }
+    .summary {
+      display: flex; justify-content: space-between; align-items: center; padding: 12px 14px;
+      background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.28); border-radius: 12px; margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .summary strong { color: var(--ok); font-size: 18px; }
+    .cta {
+      width: 100%; background: var(--accent); color: var(--cta-text); border: none; border-radius: 999px;
+      padding: 13px 18px; font-size: 15px; font-weight: 700; cursor: pointer; transition: .18s;
+    }
+    .cta:hover { filter: brightness(1.08); transform: translateY(-1px); }
+    .secondary-cta {
+      display: inline-block; margin-top: 10px; width: 100%; text-align: center;
+      color: var(--muted); font-size: 12px; text-decoration: none;
+    }
+    .secondary-cta:hover { color: var(--text); }
+    .features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 26px; }
+    @media (max-width: 760px) { .features { grid-template-columns: 1fr; } }
+    .feat { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+    .feat h3 { font-size: 15px; margin-bottom: 6px; }
+    .feat p { font-size: 13px; color: var(--muted); }
+    .webby-footer {
+      margin-top: 40px; padding: 20px; border: 1px dashed rgba(34,211,238,0.35); border-radius: 16px;
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px;
+      background: rgba(34,211,238,0.05);
+    }
+    .webby-footer p { font-size: 13px; color: var(--muted); }
+    .webby-footer a {
+      background: var(--text); color: #070912; text-decoration: none; font-weight: 700; font-size: 13px;
+      padding: 10px 18px; border-radius: 999px;
+    }
+    .toast {
+      display: none; margin-top: 12px; padding: 12px; border-radius: 12px;
+      background: rgba(52,211,153,0.12); border: 1px solid rgba(52,211,153,0.35); font-size: 13px;
+    }
+    .toast.show { display: block; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="dot"></span>
+        <span id="bizName">Aura Hair & Glow Salon</span>
+        <span class="badge">SAMPLE DEMO</span>
+      </div>
+      <div class="switcher" role="tablist" aria-label="Choose business niche">
+        <button class="niche-btn active" data-niche="salon">Salon</button>
+        <button class="niche-btn" data-niche="dental">Dental Clinic</button>
+        <button class="niche-btn" data-niche="gym">Gym & Fitness</button>
+        <button class="niche-btn" data-niche="restaurant">Restaurant</button>
+        <button class="niche-btn" data-niche="hotel">Boutique Hotel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <div>
+        <div class="eyebrow" id="eyebrow">Sample Build by Webby · Demo Ready in a Week</div>
+        <h1 id="headline">Stop losing walk-ins to missed calls & WhatsApp chaos.</h1>
+        <p id="subhead">Let customers view real transparent prices, pick an open slot, and confirm directly on WhatsApp in under 30 seconds — 24/7, mobile-first.</p>
+        <div class="hero-stats" id="stats"></div>
+      </div>
+
+      <section class="panel" aria-label="Interactive booking widget">
+        <h2 id="widgetTitle">Book an Appointment</h2>
+        <p class="sub">Select service(s), date &amp; time slot — instant WhatsApp confirmation preview.</p>
+
+        <div class="services" id="serviceList"></div>
+
+        <div class="grid2">
+          <div>
+            <label for="custName">Your Name</label>
+            <input id="custName" type="text" placeholder="e.g. Rohan Sharma" />
+          </div>
+          <div>
+            <label for="bookDate">Preferred Date</label>
+            <input id="bookDate" type="date" />
+          </div>
+        </div>
+
+        <label>Available Time Slots</label>
+        <div class="slots" id="slotList"></div>
+
+        <div class="summary">
+          <span id="summaryText">1 item selected</span>
+          <strong id="totalPrice">₹0</strong>
+        </div>
+
+        <button class="cta" id="bookBtn" type="button">Confirm Booking on WhatsApp →</button>
+        <a class="secondary-cta" href="https://webby-amber.vercel.app/#contact" target="_blank" rel="noopener">Want this customised for your business? Request a free demo</a>
+        <div class="toast" id="toast"></div>
+      </section>
+    </section>
+
+    <section class="features" id="features"></section>
+
+    <div class="webby-footer">
+      <div>
+        <strong>Interactive Sample Template — Webby</strong>
+        <p>Demo customised with your logo, services, pricing, WhatsApp &amp; domain — ready in a week. No upfront fees.</p>
+      </div>
+      <a href="https://webby-amber.vercel.app/#contact" target="_blank" rel="noopener">Get My Free Custom Demo</a>
+    </div>
+  </main>
+
+  <script>
+    const NICHES = {
+      salon: {
+        name: "Aura Hair & Glow Salon",
+        eyebrow: "Salon Demo · Built by Webby (Ready in a Week)",
+        headline: "Turn Instagram viewers into booked salon chairs automatically.",
+        subhead: "Transparent service menu, instant time-slot picker, and 1-tap WhatsApp booking confirmation so your staff spends time styling — not answering price DMs.",
+        stats: [["24/7", "Booking open"], ["<30s", "To confirm slot"], ["0%", "App commission"]],
+        widgetTitle: "Book Your Chair",
+        services: [
+          { name: "Precision Haircut & Styling", meta: "45 min · Senior stylist", price: 799 },
+          { name: "Keratin Smooth Treatment", meta: "120 min · Includes wash", price: 3499 },
+          { name: "Hydra Glow Facial", meta: "60 min · Skin prep + mask", price: 1899 },
+          { name: "Bridal / Party Makeup Trial", meta: "75 min · Consultation", price: 2499 }
+        ],
+        slots: ["10:30 AM", "12:00 PM", "02:30 PM", "04:00 PM", "06:30 PM"],
+        features: [
+          ["Transparent Price List", "Stops endless 'price pls' DMs and filters serious clients before they message."],
+          ["Slot & Stylist Control", "No double-booked weekends — clients pick real open hours directly."],
+          ["Instant WhatsApp Confirm", "Sends clean booking summary straight to your front desk WhatsApp."]
+        ]
+      },
+      dental: {
+        name: "BrightSmile Dental Studio",
+        eyebrow: "Dental Clinic Demo · Built by Webby (Ready in a Week)",
+        headline: "More booked patient consultations without reception overload.",
+        subhead: "Patients see treatment fees upfront, trust your credentials, and book consultations on mobile in 30 seconds.",
+        stats: [["1-Tap", "WhatsApp intake"], ["Mobile", "First design"], ["SEO", "Local clinic ready"]],
+        widgetTitle: "Book Dental Consultation",
+        services: [
+          { name: "Dental Checkup & Digital X-Ray", meta: "30 min · Consultation", price: 500 },
+          { name: "Ultrasonic Scaling & Polishing", meta: "40 min · Stain removal", price: 1499 },
+          { name: "In-Office Teeth Whitening", meta: "60 min · LED activated", price: 4999 },
+          { name: "Invisible Aligner Assessment", meta: "45 min · 3D scan plan", price: 999 }
+        ],
+        slots: ["09:30 AM", "11:15 AM", "01:00 PM", "04:30 PM", "06:15 PM"],
+        features: [
+          ["Clear Treatment Pricing", "Builds instant trust vs clinics hiding behind 'call for price'."],
+          ["Doctor & Hygiene Proof", "Highlights verified reviews, credentials & painless care clearly."],
+          ["Zero Missed Leads", "After-hours patients book slots directly instead of bouncing to Google."]
+        ]
+      },
+      gym: {
+        name: "IronCore Fitness Club",
+        eyebrow: "Gym & Fitness Demo · Built by Webby (Ready in a Week)",
+        headline: "Convert free-trial enquiries into paid monthly memberships.",
+        subhead: "Show membership plans clearly, book trial tours online, and remind expiring members automatically via WhatsApp.",
+        stats: [["2x", "Faster lead intake"], ["Clear", "Membership tiers"], ["Zero", "Lost renewals"]],
+        widgetTitle: "Book Trial / Select Plan",
+        services: [
+          { name: "1-Day Trial Pass + Tour", meta: "Includes trainer intro", price: 199 },
+          { name: "Monthly Strength Membership", meta: "Full floor + locker", price: 1999 },
+          { name: "Quarterly Transformation Plan", meta: "3 months + diet chart", price: 4999 },
+          { name: "Personal Training (12 Sessions)", meta: "1-on-1 certified coach", price: 7999 }
+        ],
+        slots: ["06:30 AM", "08:00 AM", "05:30 PM", "07:00 PM", "08:30 PM"],
+        features: [
+          ["Clear Plans & Offers", "No more lost prospects waiting on Instagram replies for fees."],
+          ["Trial Pass Scheduling", "Captures serious visitors into your WhatsApp immediately."],
+          ["Renewal-Ready Structure", "Easy upgrade to automated member renewal reminders & dashboard."]
+        ]
+      },
+      restaurant: {
+        name: "Saffron Courtyard Kitchen",
+        eyebrow: "Restaurant Demo · Built by Webby (Ready in a Week)",
+        headline: "Keep 100% of your repeat orders & table bookings direct.",
+        subhead: "Fast mobile QR menu, table reservations, and direct WhatsApp ordering without paying 25–30% marketplace commissions.",
+        stats: [["0%", "Commission fees"], ["QR", "Digital menu ready"], ["Fast", "Direct orders"]],
+        widgetTitle: "Reserve Table / Pre-Order",
+        services: [
+          { name: "Table Reservation (2–4 Guests)", meta: "Window / indoor seating", price: 0 },
+          { name: "Chef's Tasting Combo (For 2)", meta: "Starter + mains + dessert", price: 1199 },
+          { name: "Family Party Feast Box (For 4)", meta: "Direct pickup / delivery", price: 1899 },
+          { name: "Weekend Live-Music Cover", meta: "Redeemable on dining", price: 500 }
+        ],
+        slots: ["01:00 PM", "02:30 PM", "07:00 PM", "08:30 PM", "09:45 PM"],
+        features: [
+          ["Zero Marketplace Cut", "Direct WhatsApp pre-orders turn repeat diners into pure margin."],
+          ["Photo-Rich Mobile Menu", "No slow PDF menus — loads instantly on 4G/5G phones."],
+          ["Group & Party Booking", "High-ticket table bookings confirmed in 1 message."]
+        ]
+      },
+      hotel: {
+        name: "Cedar Stay Boutique Hotel",
+        eyebrow: "Hotel / Homestay Demo · Built by Webby (Ready in a Week)",
+        headline: "Drive direct room bookings without losing 18–25% to OTAs.",
+        subhead: "Showcase rooms, real amenities, and instant check-in availability so guests book straight with your front desk.",
+        stats: [["Direct", "Higher room margin"], ["Clean", "Room gallery"], ["24/7", "Enquiry desk"]],
+        widgetTitle: "Check Room Enquiry",
+        services: [
+          { name: "Deluxe Queen Room (1 Night)", meta: "Wi-Fi · Breakfast included", price: 3200 },
+          { name: "Executive Balcony Suite", meta: "City view · Early check-in", price: 4900 },
+          { name: "Family Suite (Up to 4 Guests)", meta: "2 beds · Free parking", price: 6200 },
+          { name: "Airport Pickup Add-On", meta: "Private AC sedan", price: 1200 }
+        ],
+        slots: ["Check-in 12 PM", "Check-in 2 PM", "Check-in 4 PM", "Late Arrival"],
+        features: [
+          ["Direct Booking Savings", "Guests compare prices — beat OTA commissions with direct perks."],
+          ["Trust & Local Guide", "Photos, reviews, maps & house rules all on one crisp mobile page."],
+          ["Fast WhatsApp Concierge", "Guests confirm add-ons like pickup & early check-in instantly."]
+        ]
+      }
+    };
+
+    let current = "salon";
+    let selectedServices = new Set([0]);
+    let selectedSlot = "";
+
+    const tomorrow = new Date(Date.now() + 86400000).toISOString().split("T")[0];
+    document.getElementById("bookDate").value = tomorrow;
+
+    function formatINR(n) { return n === 0 ? "Free" : "₹" + n.toLocaleString("en-IN"); }
+
+    function render() {
+      const d = NICHES[current];
+      document.getElementById("bizName").textContent = d.name;
+      document.getElementById("eyebrow").textContent = d.eyebrow;
+      document.getElementById("headline").textContent = d.headline;
+      document.getElementById("subhead").textContent = d.subhead;
+      document.getElementById("widgetTitle").textContent = d.widgetTitle;
+      document.getElementById("toast").classList.remove("show");
+
+      document.getElementById("stats").innerHTML = d.stats
+        .map(([v, l]) => `<div class="stat"><strong>${v}</strong><span>${l}</span></div>`).join("");
+
+      document.getElementById("features").innerHTML = d.features
+        .map(([t, p]) => `<div class="feat"><h3>${t}</h3><p>${p}</p></div>`).join("");
+
+      const svcEl = document.getElementById("serviceList");
+      svcEl.innerHTML = d.services.map((s, i) => `
+        <div class="svc ${selectedServices.has(i) ? "selected" : ""}" data-idx="${i}">
+          <div>
+            <div class="svc-title">${s.name}</div>
+            <div class="svc-meta">${s.meta}</div>
+          </div>
+          <div class="svc-price">${formatINR(s.price)}</div>
+        </div>`).join("");
+      svcEl.querySelectorAll(".svc").forEach(el => {
+        el.onclick = () => {
+          const idx = Number(el.dataset.idx);
+          if (selectedServices.has(idx) && selectedServices.size > 1) selectedServices.delete(idx);
+          else selectedServices.add(idx);
+          render();
+        };
+      });
+
+      if (!selectedSlot || !d.slots.includes(selectedSlot)) selectedSlot = d.slots[1] || d.slots[0];
+      const slotEl = document.getElementById("slotList");
+      slotEl.innerHTML = d.slots.map(s => `<button type="button" class="slot ${s === selectedSlot ? "selected" : ""}" data-slot="${s}">${s}</button>`).join("");
+      slotEl.querySelectorAll(".slot").forEach(el => {
+        el.onclick = () => { selectedSlot = el.dataset.slot; render(); };
+      });
+
+      const items = [...selectedServices].map(i => d.services[i]);
+      const sum = items.reduce((a, b) => a + b.price, 0);
+      document.getElementById("summaryText").textContent = `${items.length} item${items.length > 1 ? "s" : ""} selected`;
+      document.getElementById("totalPrice").textContent = sum === 0 ? "Free" : "₹" + sum.toLocaleString("en-IN");
+    }
+
+    document.querySelectorAll(".niche-btn").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll(".niche-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        current = btn.dataset.niche;
+        selectedServices = new Set([0]);
+        selectedSlot = "";
+        render();
+      };
+    });
+
+    document.getElementById("bookBtn").onclick = () => {
+      const d = NICHES[current];
+      const name = document.getElementById("custName").value.trim() || "Guest";
+      const date = document.getElementById("bookDate").value || tomorrow;
+      const items = [...selectedServices].map(i => d.services[i]);
+      const sum = items.reduce((a, b) => a + b.price, 0);
+      const list = items.map(i => `${i.name} (${formatINR(i.price)})`).join(", ");
+      const msg = `Hi ${d.name}! Booking request from ${name}: ${list} on ${date} at ${selectedSlot}. Est. Total: ${sum === 0 ? "Free" : "₹" + sum.toLocaleString("en-IN")}.`;
+      const toast = document.getElementById("toast");
+      toast.innerHTML = `<strong>Demo Preview Ready!</strong> On a live client site this opens WhatsApp with:<br/><em>"${msg}"</em>`;
+      toast.classList.add("show");
+    };
+
+    render();
+  </script>
+</body>
+</html>

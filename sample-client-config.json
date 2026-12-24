@@ -1,0 +1,19 @@
+{
+  "niche": "dental",
+  "business_name": "Sample Smile Dental Clinic",
+  "city": "Najafgarh, New Delhi",
+  "whatsapp_number": "",
+  "accent_hex": "#2dd4bf",
+  "accent2_hex": "#38bdf8",
+  "cta_text_hex": "#042f2e",
+  "currency_symbol": "₹",
+  "headline": "More booked dental consultations — zero missed reception calls.",
+  "subhead": "Show clear treatment prices, doctor timings & open slots so patients book straight to your WhatsApp in under 30 seconds.",
+  "services": [
+    { "name": "Consultation & Digital Checkup", "meta": "25 min · Dentist review", "price": 400 },
+    { "name": "Scaling & Polishing", "meta": "40 min · Stain removal", "price": 1200 },
+    { "name": "Teeth Whitening Session", "meta": "60 min · Clinic care", "price": 4500 },
+    { "name": "Aligner / Braces Consult", "meta": "40 min · Treatment plan", "price": 800 }
+  ],
+  "slots": ["10:00 AM", "11:30 AM", "01:00 PM", "05:00 PM", "06:30 PM"]
+}
